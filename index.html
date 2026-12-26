@@ -45,6 +45,11 @@
 </head>
 <body class="bg-cream text-ink font-body antialiased selection:bg-accent/20 selection:text-navy">
 
+    <!-- Banner Status Toko Tutup (Muncul otomatis jika seller menutup toko) -->
+    <div id="storeClosedBanner" class="hidden bg-accent text-white text-center text-xs sm:text-sm font-medium px-4 py-2.5">
+        Toko sedang <strong>Tutup Sementara</strong>. Anda tetap dapat melihat menu atau kirim pesanan Pre-Order via WhatsApp.
+    </div>
+
     <!-- Header & Navigasi -->
     <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-navy/10">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-18 py-3.5 flex items-center justify-between gap-4">
@@ -96,6 +101,9 @@
             <a href="#keunggulan" class="block px-3 py-2 rounded-lg font-medium hover:bg-cream">Keunggulan</a>
             <a href="#faq" class="block px-3 py-2 rounded-lg font-medium hover:bg-cream">FAQ</a>
         </nav>
+
+        <!-- Banner Status Toko / Promo (Sinkron dari Dashboard Penjual) -->
+        <div id="storeStatusBanner" class="hidden text-center text-xs sm:text-sm font-medium px-4 py-2"></div>
     </header>
 
     <main id="beranda">
@@ -369,12 +377,16 @@
             <div class="text-sm space-y-1.5">
                 <p class="font-heading font-bold text-white mb-2">Informasi Toko</p>
                 <p>Lokasi: Tanjungpinang &amp; Batam, Kepulauan Riau</p>
-                <p>Jam Buka: Setiap Hari, 08.00 – 21.00 WIB</p>
+                <p id="footerOpenHours">Jam Buka: Setiap Hari, 08.00 – 21.00 WIB</p>
                 <p>Pembayaran: QRIS / Transfer Bank / COD Lokal</p>
             </div>
         </div>
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 text-center text-xs text-white/60">
-            &copy; <span id="yearNow">2026</span> Dapur Melayu Kepri. Seluruh hak cipta dilindungi.
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/60">
+            <p>&copy; <span id="yearNow">2026</span> Dapur Melayu Kepri. Seluruh hak cipta dilindungi.</p>
+            <a href="seller.html" class="inline-flex items-center gap-1.5 text-white/75 hover:text-white underline underline-offset-4 transition">
+                <span>Portal Penjual (Dashboard UMKM)</span>
+                <span aria-hidden="true">→</span>
+            </a>
         </div>
     </footer>
 
@@ -412,6 +424,7 @@
 
                 <form id="checkoutForm" class="space-y-2.5" novalidate>
                     <input type="text" id="custName" placeholder="Nama lengkap Anda *" required class="w-full px-3.5 py-2.5 text-sm bg-white border border-navy/15 rounded-xl focus:outline-none focus:border-navy">
+                    <input type="tel" id="custWa" placeholder="Nomor WhatsApp Anda (opsional, misal 0812...)" class="w-full px-3.5 py-2.5 text-sm bg-white border border-navy/15 rounded-xl focus:outline-none focus:border-navy">
                     <select id="deliveryMethod" class="w-full px-3.5 py-2.5 text-sm bg-white border border-navy/15 rounded-xl focus:outline-none focus:border-navy">
                         <option value="Antar Lokal (Batam / Tanjungpinang)">Antar Lokal (Batam / Tanjungpinang)</option>
                         <option value="Ambil Sendiri di Toko">Ambil Sendiri di Toko</option>
@@ -419,7 +432,7 @@
                     </select>
                     <input type="text" id="custAddress" placeholder="Alamat / catatan (misal: pedas sedang)" class="w-full px-3.5 py-2.5 text-sm bg-white border border-navy/15 rounded-xl focus:outline-none focus:border-navy">
                     <p id="checkoutError" class="hidden text-xs text-red-700 font-medium"></p>
-                    <button type="submit" class="w-full bg-accent hover:bg-accent-hover text-white font-heading font-bold py-3 rounded-xl shadow-sm transition text-sm">
+                    <button type="submit" id="checkoutSubmitBtn" class="w-full bg-accent hover:bg-accent-hover text-white font-heading font-bold py-3 rounded-xl shadow-sm transition text-sm">
                         Kirim Pesanan via WhatsApp
                     </button>
                 </form>

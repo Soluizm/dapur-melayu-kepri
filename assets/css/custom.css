@@ -24,6 +24,36 @@
     border-color: #1F4E79;
 }
 
+/* Status tab & filter di Portal Penjual (seller.html) */
+.tab-btn {
+    color: rgba(255, 255, 255, 0.78);
+    background-color: transparent;
+}
+
+.tab-btn:hover {
+    color: #FFFFFF;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.tab-btn.active {
+    color: #FFFFFF;
+    background-color: #E65100;
+}
+
+.order-filter-btn,
+.menu-cat-btn {
+    background-color: #F7F4EF;
+    color: #1F4E79;
+    border: 1px solid rgba(31, 78, 121, 0.16);
+}
+
+.order-filter-btn.active,
+.menu-cat-btn.active {
+    background-color: #1F4E79;
+    color: #FFFFFF;
+    border-color: #1F4E79;
+}
+
 /* Mencegah scroll latar saat drawer terbuka */
 body.drawer-open {
     overflow: hidden;

@@ -1,15 +1,27 @@
 (() => {
     'use strict';
 
-    // Konfigurasi Kontak Toko (Ganti nomor WA di sini dengan nomor aktif format 628...)
-    const STORE_CONFIG = {
+    // Kunci localStorage bersama dengan Portal Penjual (seller.js)
+    const STORAGE_KEYS = {
+        config: 'dmk_store_config_v1',
+        menu: 'dmk_menu_items_v1',
+        bundles: 'dmk_bundles_v1',
+        orders: 'dmk_orders_v1',
+        cart: 'dmk_cart_v1',
+    };
+
+    // Data Default Toko (fallback jika belum diubah oleh penjual)
+    const DEFAULT_STORE_CONFIG = {
         brandName: 'Dapur Melayu Kepri',
         whatsappNumber: '628XXXXXXXXXX',
         defaultWaText: 'Halo Dapur Melayu Kepri, saya mau tanya menu dan stok hari ini.',
+        openHours: 'Setiap Hari, 08.00 – 21.00 WIB',
+        isOpen: true,
+        sellerPin: '123456',
     };
 
-    // Data Menu Makanan Khas Kepulauan Riau (Berdasarkan riset & 02_CFO_KEUANGAN/harga.md)
-    const MENU_ITEMS = [
+    // Data Default Menu Makanan Khas Kepulauan Riau
+    const DEFAULT_MENU_ITEMS = [
         {
             id: 'mie-tarempa',
             name: 'Mie Tarempa (Basah / Goreng)',
@@ -24,6 +36,7 @@
             ingredients: 'Mi kuning tebal, ikan tongkol suwir, telur, tauge, rempah Tarempa',
             spice: 'Gurih Pedas (bisa request tidak pedas)',
             serving: 'Disajikan hangat (pilih basah / goreng)',
+            inStock: true,
         },
         {
             id: 'gonggong-rebus',
@@ -39,6 +52,7 @@
             ingredients: '15–18 ekor gonggong segar, serai, jeruk nipis, 2 macam sambal',
             spice: 'Gurih Segar + Sambal Asam Pedas',
             serving: 'Direbus segar saat dipesan (area lokal)',
+            inStock: true,
         },
         {
             id: 'lakse-kuah-ikan',
@@ -54,6 +68,7 @@
             ingredients: 'Mi sagu lembut, kuah kari ikan tongkol, bawang goreng, sambal',
             spice: 'Gurih Rempah Ringan',
             serving: 'Kuah dipisah agar tetap nikmat saat sampai',
+            inStock: true,
         },
         {
             id: 'roti-jala-kari',
@@ -69,6 +84,7 @@
             ingredients: '5 lembar roti jala, kari ayam + kentang, daun kari',
             spice: 'Gurih Kari Tradisional',
             serving: 'Cocok untuk sarapan, makan siang, & arisan',
+            inStock: true,
         },
         {
             id: 'otak-otak-kepri',
@@ -84,6 +100,7 @@
             ingredients: 'Ikan tenggiri, sotong, kelapa parut, cabai merah, daun pisang',
             spice: 'Gurih Pedas Harum Bakaran',
             serving: 'Dibakar segar setiap hari (bisa mix ikan & sotong)',
+            inStock: true,
         },
         {
             id: 'luti-gendang',
@@ -99,6 +116,7 @@
             ingredients: 'Adonan roti lembut, abon ikan tuna rempah Melayu',
             spice: 'Gurih Sedikit Pedas',
             serving: 'Tersedia siap santap & versi frozen kirim luar kota',
+            inStock: true,
         },
         {
             id: 'epok-epok',
@@ -114,6 +132,7 @@
             ingredients: 'Kulit pastry renyah, kentang kari, potongan telur rebus',
             spice: 'Gurih Kari Lembut',
             serving: 'Nikmat disantap hangat dengan cabai rawit',
+            inStock: true,
         },
         {
             id: 'bilis-gulung',
@@ -129,6 +148,7 @@
             ingredients: 'Ikan teri bilis pilihan, kulit pangsit tipis, bumbu gurih',
             spice: 'Gurih Renyah (Original)',
             serving: 'Tahan hingga 3 bulan di kemasan kedap udara',
+            inStock: true,
         },
         {
             id: 'kerupuk-atom',
@@ -144,6 +164,7 @@
             ingredients: 'Ikan tenggiri segar, tepung tapioka, bawang putih, rempah',
             spice: 'Gurih Renyah Tidak Pedas',
             serving: 'Tahan hingga 3 bulan, aman dikirim ke seluruh Indonesia',
+            inStock: true,
         },
         {
             id: 'es-laksamana',
@@ -159,6 +180,7 @@
             ingredients: 'Mangga kweni matang, santan gurih, sirup gula, biji selasih',
             spice: 'Manis Segar & Harum Kweni',
             serving: 'Disajikan dingin dengan es batu terpisah jika diantar',
+            inStock: true,
         },
         {
             id: 'teh-obeng',
@@ -174,14 +196,17 @@
             ingredients: 'Teh tubruk pilihan khas kedai Kepri, gula asli, es batu',
             spice: 'Manis Segar (bisa request kurang manis)',
             serving: 'Cup 16oz dingin menyegarkan',
+            inStock: true,
         },
     ];
 
-    // Data Paket Hemat & Oleh-Oleh
-    const BUNDLES = [
+    // Data Default Paket Hemat & Oleh-Oleh
+    const DEFAULT_BUNDLES = [
         {
             id: 'paket-cicip',
             name: 'Paket Cicip Melayu',
+            category: 'paket',
+            categoryLabel: 'Paket Hemat',
             price: 39000,
             normalPrice: 42500,
             badge: 'Untuk 1 Orang',
@@ -193,10 +218,13 @@
                 '5 pcs Otak-Otak Ikan & Sotong',
                 '1x Teh Obeng Khas Kepri',
             ],
+            inStock: true,
         },
         {
             id: 'paket-oleholeh',
             name: 'Paket Oleh-Oleh Kepri',
+            category: 'paket',
+            categoryLabel: 'Paket Hemat',
             price: 99000,
             normalPrice: 118000,
             badge: 'Best Seller',
@@ -208,10 +236,13 @@
                 '1x Bilis Gulung Renyah (150g)',
                 '1x Kerupuk Atom Ikan Tenggiri (150g)',
             ],
+            inStock: true,
         },
         {
             id: 'paket-keluarga',
             name: 'Paket Makan Keluarga',
+            category: 'paket',
+            categoryLabel: 'Paket Hemat',
             price: 125000,
             normalPrice: 155000,
             badge: 'Untuk 3–4 Orang',
@@ -223,16 +254,65 @@
                 '10 pcs Otak-Otak Ikan & Sotong',
                 '2x Es Laksamana Mengamuk + 2x Teh Obeng',
             ],
+            inStock: true,
         },
     ];
 
-    // Gabungkan semua item yang bisa dibeli untuk lookup keranjang
-    const ALL_PRODUCTS = [...MENU_ITEMS, ...BUNDLES];
+    // Helper baca/tulis localStorage aman
+    function readJSON(key, fallback) {
+        try {
+            const raw = localStorage.getItem(key);
+            if (!raw) return fallback;
+            const parsed = JSON.parse(raw);
+            return parsed ?? fallback;
+        } catch {
+            return fallback;
+        }
+    }
+
+    function writeJSON(key, value) {
+        try {
+            localStorage.setItem(key, JSON.stringify(value));
+        } catch {
+            // Abaikan jika penyimpanan diblokir browser
+        }
+    }
+
+    // Muat data aktif dari localStorage (sinkron dengan seller.html)
+    let STORE_CONFIG = { ...DEFAULT_STORE_CONFIG, ...readJSON(STORAGE_KEYS.config, {}) };
+    let MENU_ITEMS = readJSON(STORAGE_KEYS.menu, null);
+    if (!Array.isArray(MENU_ITEMS) || MENU_ITEMS.length === 0) {
+        MENU_ITEMS = DEFAULT_MENU_ITEMS.map((item) => ({ ...item }));
+    }
+    let BUNDLES = readJSON(STORAGE_KEYS.bundles, null);
+    if (!Array.isArray(BUNDLES) || BUNDLES.length === 0) {
+        BUNDLES = DEFAULT_BUNDLES.map((pkg) => ({ ...pkg }));
+    }
+    let ALL_PRODUCTS = [...MENU_ITEMS, ...BUNDLES];
+
+    function syncFromStorage() {
+        STORE_CONFIG = { ...DEFAULT_STORE_CONFIG, ...readJSON(STORAGE_KEYS.config, {}) };
+        const storedMenu = readJSON(STORAGE_KEYS.menu, null);
+        MENU_ITEMS = Array.isArray(storedMenu) && storedMenu.length > 0
+            ? storedMenu
+            : DEFAULT_MENU_ITEMS.map((item) => ({ ...item }));
+        const storedBundles = readJSON(STORAGE_KEYS.bundles, null);
+        BUNDLES = Array.isArray(storedBundles) && storedBundles.length > 0
+            ? storedBundles
+            : DEFAULT_BUNDLES.map((pkg) => ({ ...pkg }));
+        ALL_PRODUCTS = [...MENU_ITEMS, ...BUNDLES];
+
+        applyStoreConfig();
+        updateCategoryCounts();
+        renderMenu();
+        renderBundles();
+    }
 
     // State Aplikasi
     let activeCategory = 'semua';
     let searchQuery = '';
-    let cart = loadCart();
+    let cart = readJSON(STORAGE_KEYS.cart, []);
+    if (!Array.isArray(cart)) cart = [];
 
     // Elemen DOM
     const menuGrid = document.getElementById('menuGrid');
@@ -240,6 +320,9 @@
     const bundleGrid = document.getElementById('bundleGrid');
     const menuSearch = document.getElementById('menuSearch');
     const categoryFilters = document.getElementById('categoryFilters');
+    const storeClosedBanner = document.getElementById('storeClosedBanner');
+    const footerOpenHours = document.getElementById('footerOpenHours');
+    const checkoutSubmitBtn = document.getElementById('checkoutSubmitBtn');
 
     const cartBackdrop = document.getElementById('cartDrawerBackdrop');
     const cartItemsContainer = document.getElementById('cartItemsContainer');
@@ -251,23 +334,46 @@
     const floatingCartTotal = document.getElementById('floatingCartTotal');
     const toastEl = document.getElementById('toast');
 
-    const formatRupiah = (angka) => 'Rp' + Math.round(angka).toLocaleString('id-ID');
+    const formatRupiah = (angka) => 'Rp' + Math.round(Number(angka) || 0).toLocaleString('id-ID');
 
-    function loadCart() {
-        try {
-            const raw = localStorage.getItem('dmk_cart_v1');
-            const parsed = raw ? JSON.parse(raw) : [];
-            return Array.isArray(parsed) ? parsed : [];
-        } catch {
-            return [];
+    const escapeHtml = (str) =>
+        String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+
+    function normalizeWaNumber(raw) {
+        const digits = String(raw || '').replace(/[^0-9]/g, '');
+        if (!digits) return '';
+        if (digits.startsWith('0')) return '62' + digits.slice(1);
+        return digits;
+    }
+
+    function applyStoreConfig() {
+        const directWaBtn = document.getElementById('directWaBtn');
+        if (directWaBtn) {
+            directWaBtn.href = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(STORE_CONFIG.defaultWaText)}`;
+        }
+        if (footerOpenHours) {
+            footerOpenHours.textContent = `Jam Buka: ${STORE_CONFIG.openHours || DEFAULT_STORE_CONFIG.openHours}`;
+        }
+        const isOpen = STORE_CONFIG.isOpen !== false;
+        if (storeClosedBanner) {
+            storeClosedBanner.classList.toggle('hidden', isOpen);
+        }
+        if (checkoutSubmitBtn) {
+            checkoutSubmitBtn.textContent = isOpen
+                ? 'Kirim Pesanan via WhatsApp'
+                : 'Kirim Pre-Order via WhatsApp (Toko Tutup)';
         }
     }
 
-    function saveCart() {
-        try {
-            localStorage.setItem('dmk_cart_v1', JSON.stringify(cart));
-        } catch {
-            // Abaikan jika penyimpanan diblokir browser
+    function updateCategoryCounts() {
+        if (!categoryFilters) return;
+        const allBtn = categoryFilters.querySelector('[data-category="semua"]');
+        if (allBtn) {
+            allBtn.textContent = `Semua (${MENU_ITEMS.length})`;
         }
     }
 
@@ -279,7 +385,7 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
             toastEl.classList.add('hidden');
-        }, 2200);
+        }, 2400);
     }
 
     // Render Menu Grid
@@ -291,9 +397,9 @@
             const q = searchQuery.trim().toLowerCase();
             const matchQuery =
                 q === '' ||
-                item.name.toLowerCase().includes(q) ||
-                item.desc.toLowerCase().includes(q) ||
-                item.origin.toLowerCase().includes(q);
+                (item.name || '').toLowerCase().includes(q) ||
+                (item.desc || '').toLowerCase().includes(q) ||
+                (item.origin || '').toLowerCase().includes(q);
             return matchCategory && matchQuery;
         });
 
@@ -305,92 +411,113 @@
 
         menuEmpty.classList.add('hidden');
         menuGrid.innerHTML = filtered
-            .map(
-                (item) => `
-                <article data-open-id="${item.id}" role="button" tabindex="0" aria-label="Lihat detail ${item.name}" class="cursor-pointer bg-cream rounded-2xl border border-navy/10 overflow-hidden flex flex-col justify-between hover:shadow-lg hover:border-navy/25 transition-all group">
+            .map((item) => {
+                const available = item.inStock !== false;
+                return `
+                <article data-open-id="${escapeHtml(item.id)}" role="button" tabindex="0" aria-label="Lihat detail ${escapeHtml(item.name)}" class="cursor-pointer bg-cream rounded-2xl border border-navy/10 overflow-hidden flex flex-col justify-between hover:shadow-lg hover:border-navy/25 transition-all group ${available ? '' : 'opacity-80'}">
                     <div>
                         <div class="relative aspect-[4/3] bg-cream-dark overflow-hidden">
-                            <img src="${item.image}" alt="${item.name}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            <img src="${escapeHtml(item.image || 'assets/images/mie-tarempa.jpg')}" alt="${escapeHtml(item.name)}" loading="lazy" class="w-full h-full object-cover ${available ? 'group-hover:scale-105' : 'grayscale'} transition-transform duration-300">
                             <div class="absolute top-3 left-3 right-3 flex items-start justify-between gap-2">
-                                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm text-navy shadow-sm">${item.origin}</span>
+                                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm text-navy shadow-sm">${escapeHtml(item.origin || 'Khas Kepri')}</span>
                                 ${
-                                    item.badge
-                                        ? `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-accent text-white shadow-sm">${item.badge}</span>`
-                                        : ''
+                                    !available
+                                        ? '<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-white shadow-sm">Stok Habis</span>'
+                                        : item.badge
+                                            ? `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-accent text-white shadow-sm">${escapeHtml(item.badge)}</span>`
+                                            : ''
                                 }
                             </div>
                             <span class="absolute bottom-2.5 right-3 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-navy/85 text-white opacity-0 group-hover:opacity-100 transition-opacity">Lihat Detail</span>
                         </div>
                         <div class="p-5 pb-3">
-                            <h3 class="font-heading font-bold text-navy group-hover:text-accent transition-colors text-lg leading-snug mb-1.5">${item.name}</h3>
-                            <p class="text-sm text-slate-600 leading-relaxed">${item.desc}</p>
+                            <h3 class="font-heading font-bold text-navy group-hover:text-accent transition-colors text-lg leading-snug mb-1.5">${escapeHtml(item.name)}</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">${escapeHtml(item.desc)}</p>
                         </div>
                     </div>
                     <div class="px-5 pb-5 pt-3 border-t border-navy/10 flex items-center justify-between gap-3">
                         <div>
                             <span class="block font-heading font-extrabold text-navy text-lg leading-tight">${formatRupiah(item.price)}</span>
-                            <span class="text-xs text-slate-500">${item.unit}</span>
+                            <span class="text-xs text-slate-500">${escapeHtml(item.unit || 'per porsi')}</span>
                         </div>
-                        <button type="button" data-add-id="${item.id}" class="bg-accent hover:bg-accent-hover text-white font-heading font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition shadow-sm">
-                            + Tambah
-                        </button>
+                        ${
+                            available
+                                ? `<button type="button" data-add-id="${escapeHtml(item.id)}" class="bg-accent hover:bg-accent-hover text-white font-heading font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition shadow-sm">+ Tambah</button>`
+                                : `<button type="button" disabled class="bg-slate-300 text-slate-600 font-heading font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-not-allowed">Habis</button>`
+                        }
                     </div>
                 </article>
-            `
-            )
+            `;
+            })
             .join('');
     }
 
     // Render Paket Hemat
     function renderBundles() {
         if (!bundleGrid) return;
-        bundleGrid.innerHTML = BUNDLES.map(
-            (pkg) => `
-            <article data-open-id="${pkg.id}" role="button" tabindex="0" aria-label="Lihat detail ${pkg.name}" class="cursor-pointer rounded-3xl overflow-hidden flex flex-col justify-between bg-white hover:shadow-xl transition-all group ${
+        bundleGrid.innerHTML = BUNDLES.map((pkg) => {
+            const available = pkg.inStock !== false;
+            const itemsList = Array.isArray(pkg.items) ? pkg.items : [];
+            return `
+            <article data-open-id="${escapeHtml(pkg.id)}" role="button" tabindex="0" aria-label="Lihat detail ${escapeHtml(pkg.name)}" class="cursor-pointer rounded-3xl overflow-hidden flex flex-col justify-between bg-white hover:shadow-xl transition-all group ${
                 pkg.featured ? 'border-2 border-accent shadow-xl relative' : 'border border-navy/10 shadow-sm'
-            }">
+            } ${available ? '' : 'opacity-80'}">
                 <div>
                     <div class="relative aspect-[16/10] bg-cream overflow-hidden">
-                        <img src="${pkg.image}" alt="${pkg.name}" loading="lazy" class="w-full h-full object-cover">
+                        <img src="${escapeHtml(pkg.image || 'assets/images/paket-oleholeh-hero.jpg')}" alt="${escapeHtml(pkg.name)}" loading="lazy" class="w-full h-full object-cover ${available ? '' : 'grayscale'}">
                         <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
                             <span class="text-xs font-heading font-bold px-3 py-1 rounded-full shadow-sm ${
-                                pkg.featured ? 'bg-accent text-white' : 'bg-white/95 text-navy'
-                            }">${pkg.badge}</span>
-                            <span class="text-xs font-semibold text-slate-700 bg-white/95 px-2.5 py-1 rounded-full line-through shadow-sm">${formatRupiah(pkg.normalPrice)}</span>
+                                !available
+                                    ? 'bg-slate-800 text-white'
+                                    : pkg.featured
+                                        ? 'bg-accent text-white'
+                                        : 'bg-white/95 text-navy'
+                            }">${available ? escapeHtml(pkg.badge || 'Paket Hemat') : 'Stok Habis'}</span>
+                            ${
+                                pkg.normalPrice
+                                    ? `<span class="text-xs font-semibold text-slate-700 bg-white/95 px-2.5 py-1 rounded-full line-through shadow-sm">${formatRupiah(pkg.normalPrice)}</span>`
+                                    : ''
+                            }
                         </div>
                     </div>
                     <div class="p-6 pb-2">
-                        <h3 class="font-heading font-extrabold text-navy text-xl mb-1.5">${pkg.name}</h3>
-                        <p class="text-sm text-slate-600 mb-4">${pkg.desc}</p>
+                        <h3 class="font-heading font-extrabold text-navy text-xl mb-1.5">${escapeHtml(pkg.name)}</h3>
+                        <p class="text-sm text-slate-600 mb-4">${escapeHtml(pkg.desc)}</p>
                         <div class="font-heading font-extrabold text-3xl text-navy mb-5">${formatRupiah(pkg.price)}</div>
                         <ul class="space-y-2.5 text-sm text-ink mb-6">
-                            ${pkg.items
+                            ${itemsList
                                 .map(
                                     (line) =>
-                                        `<li class="flex items-start gap-2"><span class="text-accent font-bold">✓</span><span>${line}</span></li>`
+                                        `<li class="flex items-start gap-2"><span class="text-accent font-bold">✓</span><span>${escapeHtml(line)}</span></li>`
                                 )
                                 .join('')}
                         </ul>
                     </div>
                 </div>
                 <div class="px-6 pb-6">
-                    <button type="button" data-add-id="${pkg.id}" class="w-full py-3 px-4 rounded-xl font-heading font-bold text-sm transition ${
-                        pkg.featured
-                            ? 'bg-accent hover:bg-accent-hover text-white shadow-sm'
-                            : 'bg-cream hover:bg-navy hover:text-white text-navy border border-navy/20'
-                    }">
-                        + Pilih ${pkg.name}
-                    </button>
+                    ${
+                        available
+                            ? `<button type="button" data-add-id="${escapeHtml(pkg.id)}" class="w-full py-3 px-4 rounded-xl font-heading font-bold text-sm transition ${
+                                  pkg.featured
+                                      ? 'bg-accent hover:bg-accent-hover text-white shadow-sm'
+                                      : 'bg-cream hover:bg-navy hover:text-white text-navy border border-navy/20'
+                              }">+ Pilih ${escapeHtml(pkg.name)}</button>`
+                            : `<button type="button" disabled class="w-full py-3 px-4 rounded-xl font-heading font-bold text-sm bg-slate-200 text-slate-500 cursor-not-allowed">Stok Sedang Habis</button>`
+                    }
                 </div>
             </article>
-        `
-        ).join('');
+        `;
+        }).join('');
     }
 
     // Operasi Keranjang
     function addToCart(productId, qtyToAdd = 1, note = '') {
         const product = ALL_PRODUCTS.find((p) => p.id === productId);
         if (!product) return;
+        if (product.inStock === false) {
+            showToast(`Maaf, "${product.name}" sedang habis.`);
+            return;
+        }
 
         const cleanNote = note.trim();
         const existing = cart.find((item) => item.id === productId && (item.note || '') === cleanNote);
@@ -400,12 +527,13 @@
             cart.push({
                 id: product.id,
                 name: product.name,
-                price: product.price,
+                category: product.category || 'paket',
+                price: Number(product.price) || 0,
                 qty: qtyToAdd,
                 note: cleanNote,
             });
         }
-        saveCart();
+        writeJSON(STORAGE_KEYS.cart, cart);
         renderCart();
         showToast(`${qtyToAdd}× "${product.name}" ditambahkan ke keranjang`);
     }
@@ -416,7 +544,7 @@
         if (cart[index].qty <= 0) {
             cart.splice(index, 1);
         }
-        saveCart();
+        writeJSON(STORAGE_KEYS.cart, cart);
         renderCart();
     }
 
@@ -465,8 +593,8 @@
                 (item, idx) => `
                 <div class="bg-cream rounded-xl p-3.5 border border-navy/10 flex items-center justify-between gap-3">
                     <div class="min-w-0">
-                        <p class="font-heading font-bold text-navy text-sm truncate">${item.name}</p>
-                        ${item.note ? `<p class="text-[11px] text-accent truncate">Catatan: ${item.note}</p>` : ''}
+                        <p class="font-heading font-bold text-navy text-sm truncate">${escapeHtml(item.name)}</p>
+                        ${item.note ? `<p class="text-[11px] text-accent truncate">Catatan: ${escapeHtml(item.note)}</p>` : ''}
                         <p class="text-xs text-slate-600">${formatRupiah(item.price)} × ${item.qty} = <strong class="text-ink">${formatRupiah(item.price * item.qty)}</strong></p>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
@@ -489,7 +617,9 @@
     function closeCart() {
         if (!cartBackdrop) return;
         cartBackdrop.classList.add('hidden');
-        document.body.classList.remove('drawer-open');
+        if (menuModalBackdrop?.classList.contains('hidden')) {
+            document.body.classList.remove('drawer-open');
+        }
     }
 
     // Modal Detail Menu (Clickable 1 per 1)
@@ -520,8 +650,18 @@
     function updateModalPricing() {
         if (!selectedProduct) return;
         const subtotal = selectedProduct.price * modalQty;
+        const available = selectedProduct.inStock !== false;
         if (modalQtyValue) modalQtyValue.textContent = String(modalQty);
         if (modalSubtotal) modalSubtotal.textContent = formatRupiah(subtotal);
+
+        if (modalAddToCartBtn) {
+            modalAddToCartBtn.disabled = !available;
+            modalAddToCartBtn.classList.toggle('opacity-50', !available);
+            modalAddToCartBtn.classList.toggle('cursor-not-allowed', !available);
+            modalAddToCartBtn.innerHTML = available
+                ? `+ Tambah ke Keranjang (<span id="modalSubtotal">${formatRupiah(subtotal)}</span>)`
+                : 'Stok Sedang Habis';
+        }
 
         if (modalDirectWaBtn) {
             const noteText = (modalNote?.value || '').trim();
@@ -542,14 +682,18 @@
 
         selectedProduct = product;
         modalQty = 1;
+        const available = product.inStock !== false;
 
         if (modalImage) {
-            modalImage.src = product.image;
+            modalImage.src = product.image || 'assets/images/mie-tarempa.jpg';
             modalImage.alt = product.name;
         }
         if (modalOrigin) modalOrigin.textContent = product.origin || 'Paket Hemat Kepri';
         if (modalBadge) {
-            if (product.badge) {
+            if (!available) {
+                modalBadge.textContent = 'Stok Habis';
+                modalBadge.classList.remove('hidden');
+            } else if (product.badge) {
                 modalBadge.textContent = product.badge;
                 modalBadge.classList.remove('hidden');
             } else {
@@ -603,13 +747,30 @@
     if (modalNote) modalNote.addEventListener('input', updateModalPricing);
     if (modalAddToCartBtn) {
         modalAddToCartBtn.addEventListener('click', () => {
-            if (!selectedProduct) return;
+            if (!selectedProduct || selectedProduct.inStock === false) return;
             addToCart(selectedProduct.id, modalQty, modalNote?.value || '');
             closeMenuModal();
         });
     }
 
-    // Event Listeners Global (Delegasi tombol + Tambah, +/- Keranjang, dan klik kartu menu)
+    // Simpan riwayat pesanan ke localStorage agar tampil di Portal Penjual (seller.html)
+    function saveOrderToHistory(order) {
+        const orders = readJSON(STORAGE_KEYS.orders, []);
+        const list = Array.isArray(orders) ? orders : [];
+        list.unshift(order);
+        writeJSON(STORAGE_KEYS.orders, list);
+    }
+
+    function generateOrderId() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        const rand = String(Math.floor(1000 + Math.random() * 9000));
+        return `DMK-${y}${m}${d}-${rand}`;
+    }
+
+    // Event Listeners Global
     document.addEventListener('click', (event) => {
         const addBtn = event.target.closest('[data-add-id]');
         if (addBtn) {
@@ -630,7 +791,6 @@
         }
     });
 
-    // Aksesibilitas keyboard (Enter/Space pada kartu menu)
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
             closeCart();
@@ -707,13 +867,14 @@
         });
     });
 
-    // Checkout ke WhatsApp
+    // Checkout ke WhatsApp + Simpan Otomatis ke Riwayat Pesanan Seller
     const checkoutForm = document.getElementById('checkoutForm');
     const checkoutError = document.getElementById('checkoutError');
     if (checkoutForm) {
         checkoutForm.addEventListener('submit', (event) => {
             event.preventDefault();
             const custName = (document.getElementById('custName')?.value || '').trim();
+            const custWaRaw = (document.getElementById('custWa')?.value || '').trim();
             const delivery = document.getElementById('deliveryMethod')?.value || '-';
             const address = (document.getElementById('custAddress')?.value || '').trim();
             const { count, total } = getCartTotals();
@@ -736,6 +897,28 @@
 
             if (checkoutError) checkoutError.classList.add('hidden');
 
+            const orderId = generateOrderId();
+            const orderRecord = {
+                id: orderId,
+                createdAt: new Date().toISOString(),
+                customerName: custName,
+                customerWa: normalizeWaNumber(custWaRaw),
+                deliveryMethod: delivery,
+                addressNote: address || '-',
+                items: cart.map((item) => ({
+                    id: item.id,
+                    name: item.name,
+                    category: item.category || 'berat',
+                    price: item.price,
+                    qty: item.qty,
+                    note: item.note || '',
+                })),
+                total,
+                status: 'Baru',
+                source: 'Website',
+            };
+            saveOrderToHistory(orderRecord);
+
             const itemLines = cart
                 .map((item, i) => {
                     const noteSuffix = item.note ? ` [Catatan: ${item.note}]` : '';
@@ -745,6 +928,7 @@
 
             const message = [
                 `Halo *${STORE_CONFIG.brandName}*, saya ingin memesan:`,
+                `*Kode Pesanan:* ${orderId}`,
                 '',
                 itemLines,
                 '',
@@ -755,19 +939,36 @@
             ].join('\n');
 
             const waUrl = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
+
+            // Kosongkan keranjang setelah pesanan tercatat
+            cart = [];
+            writeJSON(STORAGE_KEYS.cart, cart);
+            renderCart();
+            checkoutForm.reset();
+            closeCart();
+            showToast(`Pesanan ${orderId} tersimpan! Membuka WhatsApp...`);
+
             window.open(waUrl, '_blank', 'noopener,noreferrer');
         });
     }
 
-    // Link WhatsApp langsung & Tahun Footer
-    const directWaBtn = document.getElementById('directWaBtn');
-    if (directWaBtn) {
-        directWaBtn.href = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(STORE_CONFIG.defaultWaText)}`;
-    }
+    // Sinkron real-time lintas tab saat seller mengubah stok/menu/pengaturan
+    window.addEventListener('storage', (event) => {
+        if (
+            event.key === STORAGE_KEYS.config ||
+            event.key === STORAGE_KEYS.menu ||
+            event.key === STORAGE_KEYS.bundles
+        ) {
+            syncFromStorage();
+        }
+    });
+
+    // Tahun Footer & Inisialisasi
     const yearNow = document.getElementById('yearNow');
     if (yearNow) yearNow.textContent = String(new Date().getFullYear());
 
-    // Inisialisasi tampilan
+    applyStoreConfig();
+    updateCategoryCounts();
     renderMenu();
     renderBundles();
     renderCart();
