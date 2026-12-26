@@ -1,0 +1,10 @@
+# Keamanan (sesuai AGENTS.md)
+.env
+*.key
+*RAHASIA*.txt
+*.bak
+
+# File PHP lama & data lokal (tidak dipakai di versi statis Vercel)
+*.php
+data/
+assets/css/style.css

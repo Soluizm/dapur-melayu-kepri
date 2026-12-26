@@ -1,0 +1,30 @@
+/* Pola halus bernuansa Melayu Kepri & utility tambahan */
+.songket-pattern {
+    background-image:
+        radial-gradient(rgba(31, 78, 121, 0.06) 1px, transparent 1px),
+        radial-gradient(rgba(230, 81, 0, 0.05) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-position: 0 0, 14px 14px;
+}
+
+/* Status tombol filter kategori */
+.filter-btn {
+    background-color: #F7F4EF;
+    color: #1F4E79;
+    border: 1px solid rgba(31, 78, 121, 0.16);
+}
+
+.filter-btn:hover {
+    background-color: #EDE7DC;
+}
+
+.filter-btn.active {
+    background-color: #1F4E79;
+    color: #FFFFFF;
+    border-color: #1F4E79;
+}
+
+/* Mencegah scroll latar saat drawer terbuka */
+body.drawer-open {
+    overflow: hidden;
+}
